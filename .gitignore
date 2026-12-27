@@ -19,6 +19,7 @@ frontend/.next/
 frontend/out/
 gateway_services/bff_zod_barrier/dist/
 *.tsbuildinfo
+.vercel
 
 # Local data volumes
 data/
