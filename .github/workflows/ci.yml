@@ -1,0 +1,70 @@
+name: Tomato AI Platform CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  schema-and-infra:
+    name: SQL Schema & Docker Compose Validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate PostgreSQL schema rules
+        run: python3 .agents/skills/database-schema-validator/scripts/validate_schema.py backend/datastores/postgres/init.sql
+      - name: Validate Docker Compose syntax
+        run: docker compose --profile app config --quiet
+
+  backend-and-gateway-python:
+    name: Python Lint, Typecheck, Tests & Security
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install lint and security tools
+        run: pip install -r requirements-dev.txt
+      - name: Run ruff & bandit on Python zones (when source files exist)
+        run: |
+          if [ -n "$(find backend connecting_services gateway_services/llm_gateway -name '*.py' 2>/dev/null)" ]; then
+            ruff check backend connecting_services gateway_services/llm_gateway tests
+            bandit -r backend connecting_services gateway_services/llm_gateway -q
+          else
+            echo "No Python service code yet — skipping."
+          fi
+      - name: Run pytest (when tests exist)
+        run: |
+          if [ -d "tests" ] && [ -n "$(find tests -name 'test_*.py' 2>/dev/null)" ]; then
+            pytest -q
+          else
+            echo "No pytest files yet — skipping."
+          fi
+
+  frontend-and-bff-typescript:
+    name: Frontend & Zod BFF TypeScript Checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Typecheck & build BFF Barrier (when source files exist)
+        run: |
+          if [ -n "$(find gateway_services/bff_zod_barrier -maxdepth 2 -name '*.ts' 2>/dev/null)" ]; then
+            cd gateway_services/bff_zod_barrier && npm install && npm run typecheck && npm run build
+          else
+            echo "BFF source not scaffolded yet — skipping."
+          fi
+      - name: Typecheck & build Frontend (when source files exist)
+        run: |
+          if [ -n "$(find frontend -maxdepth 3 -name '*.tsx' 2>/dev/null)" ]; then
+            cd frontend && npm install && npm run typecheck && npm run lint && npm run build
+          else
+            echo "Frontend source not scaffolded yet — skipping."
+          fi

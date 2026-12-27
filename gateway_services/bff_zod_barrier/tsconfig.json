@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "allowJs": false,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "outDir": "dist",
+    "rootDir": "."
+  },
+  "include": ["logic/**/*.ts", "integration/**/*.ts", "orchestration/**/*.ts", "security/**/*.ts", "harness/**/*.ts"],
+  "exclude": ["node_modules", "dist"]
+}
+

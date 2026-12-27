@@ -1,0 +1,263 @@
+services:
+  # ============================================================================
+  # Zone 4 Datastores: backend/datastores/
+  # ============================================================================
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-tomato_ai}
+      POSTGRES_USER: ${POSTGRES_USER:-tomato}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tomato_dev_password}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/datastores/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-tomato} -d ${POSTGRES_DB:-tomato_ai}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - internal
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - internal
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    restart: unless-stopped
+    volumes:
+      - qdrant_storage:/qdrant/storage
+    ports:
+      - "6333:6333"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:6333/healthz || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - internal
+
+  opensearch:
+    image: opensearchproject/opensearch:2.17.1
+    restart: unless-stopped
+    environment:
+      - discovery.type=single-node
+      - DISABLE_SECURITY_PLUGIN=true
+      - bootstrap.memory_lock=true
+      - OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    volumes:
+      - opensearch_data:/usr/share/opensearch/data
+    ports:
+      - "9200:9200"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9200/_cluster/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    networks:
+      - internal
+
+  # ============================================================================
+  # Zone 2: gateway_services/ (Edge Nginx + Zod BFF Barrier + FastAPI Gateway)
+  # ============================================================================
+  edge-nginx:
+    image: nginx:1.27-alpine
+    profiles: ["app"]
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./gateway_services/edge_nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      llm-gateway:
+        condition: service_healthy
+      bff-barrier:
+        condition: service_started
+      frontend:
+        condition: service_started
+    networks:
+      - edge
+      - frontend_dmz
+      - internal
+
+  bff-barrier:
+    build:
+      context: ./gateway_services/bff_zod_barrier
+    profiles: ["app"]
+    restart: unless-stopped
+    environment:
+      CONTROL_PLANE_URL: http://control-plane:8001
+      INTERNAL_ADMIN_TOKEN: ${INTERNAL_ADMIN_TOKEN:-change-me-to-a-long-random-secret}
+    expose:
+      - "3001"
+    depends_on:
+      - control-plane
+    networks:
+      - internal
+
+  llm-gateway:
+    build:
+      context: ./gateway_services/llm_gateway
+    profiles: ["app"]
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    expose:
+      - "8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - internal
+
+  # ============================================================================
+  # Zone 1: frontend/ (Pure UI — zero direct access to backend/ or datastores)
+  # ============================================================================
+  frontend:
+    build:
+      context: ./frontend
+    profiles: ["app"]
+    restart: unless-stopped
+    expose:
+      - "3000"
+    networks:
+      - frontend_dmz
+
+  # ============================================================================
+  # Zone 4 Backend Services: backend/control_plane & backend/eval_runner
+  # ============================================================================
+  control-plane:
+    build:
+      context: ./backend/control_plane
+    profiles: ["app"]
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    expose:
+      - "8001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      opensearch:
+        condition: service_healthy
+    networks:
+      - internal
+
+  eval-runner:
+    build:
+      context: ./backend/eval_runner
+    profiles: ["app"]
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - internal
+
+  # ============================================================================
+  # Zone 3 Connecting Services: trace_pipeline, refund_agent, mcp_analytics
+  # ============================================================================
+  trace-pipeline:
+    build:
+      context: ./connecting_services/trace_pipeline
+    profiles: ["app"]
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    depends_on:
+      redis:
+        condition: service_healthy
+      opensearch:
+        condition: service_healthy
+    networks:
+      - internal
+
+  refund-agent:
+    build:
+      context: ./connecting_services/refund_agent
+    profiles: ["app"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      GATEWAY_BASE_URL: http://edge-nginx/v1
+    depends_on:
+      edge-nginx:
+        condition: service_started
+      postgres:
+        condition: service_healthy
+    networks:
+      - internal
+
+  mcp-analytics:
+    build:
+      context: ./connecting_services/mcp_analytics
+    profiles: ["app"]
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      INTERNAL_ADMIN_TOKEN: ${INTERNAL_ADMIN_TOKEN:-change-me-to-a-long-random-secret}
+      MCP_HOST: "0.0.0.0"
+    expose:
+      - "8002"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      opensearch:
+        condition: service_healthy
+    networks:
+      - internal
+
+networks:
+  edge:
+    driver: bridge
+  frontend_dmz:
+    driver: bridge
+  internal:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  qdrant_storage:
+  opensearch_data:
