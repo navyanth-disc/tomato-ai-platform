@@ -1,4 +1,10 @@
-"""Background Eval Runner comparing Prompt v1 vs v2 across >=2 models with RAGAS."""
+"""
+[ZONE: backend | LAYER: orchestration] backend/eval_runner/orchestration/runner.py
+Role: Background Eval Runner comparing Prompt v1 vs v2 across >=2 models with RAGAS.
+Pre-Flow (Upstream): Redis eval queue jobs enqueued by control_plane and Postgres eval_datasets/eval_runs rows.
+Functional Flow (This File): Renders prompts safely (guard.py), runs matrix through gateway_client.py, scores via scoring.py, and updates eval_runs status/results.
+Post-Flow (Downstream): Postgres eval_runs table -> displayed in frontend Prompts & RAGAS tab.
+"""
 
 from __future__ import annotations
 

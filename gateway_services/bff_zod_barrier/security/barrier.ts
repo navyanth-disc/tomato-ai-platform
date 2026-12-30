@@ -1,3 +1,10 @@
+/**
+ * [ZONE: gateway_services | LAYER: security] gateway_services/bff_zod_barrier/security/barrier.ts
+ * Role: CORS origin allow-list enforcement and outbound error sanitization barrier.
+ * Pre-Flow (Upstream): HTTP requests entering bff_zod_barrier/orchestration/server.ts from Next.js / browser.
+ * Functional Flow (This File): Rejects unapproved origins (403), sets CORS headers, and maps raw backend 4xx/5xx errors to safe generic messages.
+ * Post-Flow (Downstream): Hono route handlers in server.ts and sanitized JSON responses back to frontend.
+ */
 import type { Context, Next } from "hono";
 
 const ALLOWED_ORIGINS = new Set(

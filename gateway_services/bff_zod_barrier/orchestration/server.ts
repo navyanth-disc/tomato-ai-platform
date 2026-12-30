@@ -1,3 +1,10 @@
+/**
+ * [ZONE: gateway_services | LAYER: orchestration] gateway_services/bff_zod_barrier/orchestration/server.ts
+ * Role: Hono BFF HTTP server (:3001) isolating frontend from backend Control Plane.
+ * Pre-Flow (Upstream): Next.js /api/bff/* proxy (frontend) or edge_nginx (:80).
+ * Functional Flow (This File): Applies enforceCors, runs Zod schema validation (schemas.ts), proxies validated payloads via forwardToControlPlane, and sanitizes errors.
+ * Post-Flow (Downstream): controlPlaneClient.ts -> backend/control_plane (:8001), returning sanitized JSON to frontend.
+ */
 import { serve } from "@hono/node-server";
 import { Hono } from "hono";
 import type { ZodTypeAny } from "zod";

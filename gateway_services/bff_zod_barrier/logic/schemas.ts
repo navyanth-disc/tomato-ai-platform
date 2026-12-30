@@ -1,3 +1,10 @@
+/**
+ * [ZONE: gateway_services | LAYER: logic] gateway_services/bff_zod_barrier/logic/schemas.ts
+ * Role: Strict Zod validation schemas for all Admin/Control Plane BFF payloads.
+ * Pre-Flow (Upstream): Incoming JSON bodies from frontend (/api/bff/*) received by bff_zod_barrier/orchestration/server.ts.
+ * Functional Flow (This File): Validates team creation/updates, API key creation, prompt creation, eval triggers, shadow/A-B configs with .strict() rejection of unknown keys.
+ * Post-Flow (Downstream): Validated payloads passed to bff_zod_barrier/integration/controlPlaneClient.ts.
+ */
 import { z } from "zod";
 
 export const RoutingPolicySchema = z.enum(["cheapest", "fastest", "best_quality"]);

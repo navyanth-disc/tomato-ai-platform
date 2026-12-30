@@ -1,4 +1,10 @@
-"""M8 Reference App: LangGraph Refund-Resolution Agent routed exclusively through Gateway."""
+"""
+[ZONE: connecting_services | LAYER: orchestration] connecting_services/refund_agent/orchestration/agent.py
+Role: M8 Reference App: LangGraph Refund-Resolution Agent routed exclusively through Gateway.
+Pre-Flow (Upstream): CLI / eval invocation; provisions agent API key via POST /api/eval/team if needed.
+Functional Flow (This File): Wires LangGraph StateGraph (MemorySaver + state_and_nodes.py + ToolNode) with ChatOpenAI pointed strictly at GATEWAY_BASE_URL (/v1).
+Post-Flow (Downstream): All LLM calls pass through edge_nginx -> llm_gateway (:8000); tool calls hit Postgres via orders_tools.py.
+"""
 
 from __future__ import annotations
 

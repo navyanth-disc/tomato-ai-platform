@@ -1,4 +1,10 @@
-"""Pure business logic and Pydantic contracts for Control Plane."""
+"""
+[ZONE: backend | LAYER: logic] backend/control_plane/logic/models.py
+Role: Pure business logic and Pydantic contracts for Control Plane.
+Pre-Flow (Upstream): Incoming JSON payloads on /internal/* endpoints in control_plane/orchestration/main.py.
+Functional Flow (This File): Defines strict Pydantic schemas (TeamCreate, TeamUpdate, ShadowConfig, ABConfig, PromptVersionCreate, EvalRunCreate).
+Post-Flow (Downstream): Validated domain models passed into postgres_repo.py and auth.py.
+"""
 
 from __future__ import annotations
 

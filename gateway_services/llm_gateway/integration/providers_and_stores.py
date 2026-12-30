@@ -1,4 +1,10 @@
-"""Pre-heated integrations: Gemini & Groq httpx adapters, Qdrant semantic cache, Redis & Postgres."""
+"""
+[ZONE: gateway_services | LAYER: integration] gateway_services/llm_gateway/integration/providers_and_stores.py
+Role: Pre-heated integrations: Gemini & Groq httpx adapters, Qdrant semantic cache, Redis & Postgres.
+Pre-Flow (Upstream): Cache-key / routing decisions from routing_and_cache.py and scrubbed messages from guardrails.py via app.py.
+Functional Flow (This File): Performs FastEmbed + Qdrant team-isolated L2 semantic cache lookup/upsert, and calls Gemini/Groq OpenAI-compatible endpoints (stream & non-stream).
+Post-Flow (Downstream): Returns completions/SSE chunks to app.py and emits usage/latency metrics for Redis XADD tomato:traces.
+"""
 
 from __future__ import annotations
 

@@ -1,4 +1,10 @@
-"""Defensive second-pass PII verifier before OpenSearch trace indexing."""
+"""
+[ZONE: connecting_services | LAYER: security] connecting_services/trace_pipeline/security/scrubber.py
+Role: Defensive second-pass PII verifier before OpenSearch trace indexing.
+Pre-Flow (Upstream): redacted_prompt strings inside trace_pipeline/logic/transform.py.
+Functional Flow (This File): Runs secondary regex scrub for Phone, Email, PAN, and Aadhaar as defense-in-depth before persistence.
+Post-Flow (Downstream): Pattern-based scrubbed prompt string written into OpenSearch by stores.py.
+"""
 
 from __future__ import annotations
 

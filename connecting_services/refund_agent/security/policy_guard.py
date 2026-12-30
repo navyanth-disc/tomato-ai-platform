@@ -1,4 +1,10 @@
-"""Security & deterministic business guardrails for M8 Refund Agent."""
+"""
+[ZONE: connecting_services | LAYER: security] connecting_services/refund_agent/security/policy_guard.py
+Role: Security & deterministic business guardrails for M8 Refund Agent.
+Pre-Flow (Upstream): Order record dictionary from OrdersDB.approve_refund in orders_tools.py.
+Functional Flow (This File): Deterministically computes refund eligibility and INR amount from order_status, delivery_delay_mins, and customer_tier (never trusting LLM math).
+Post-Flow (Downstream): Returns (eligible, refund_inr, policy_msg) to orders_tools.py before updating Postgres.
+"""
 
 from __future__ import annotations
 

@@ -1,4 +1,10 @@
-"""LangGraph TypedDict state and node definitions following langgraph-agent-scaffold skill."""
+"""
+[ZONE: connecting_services | LAYER: logic] connecting_services/refund_agent/logic/state_and_nodes.py
+Role: LangGraph TypedDict state and node definitions following langgraph-agent-scaffold skill.
+Pre-Flow (Upstream): Compiled StateGraph loop in connecting_services/refund_agent/orchestration/agent.py.
+Functional Flow (This File): Maintains RefundAgentState messages, invokes ChatOpenAI routed via Tomato Gateway, and branches on tool_calls (tools vs __end__).
+Post-Flow (Downstream): Routes to orders_tools.py (ToolNode) or terminates the LangGraph execution.
+"""
 
 from __future__ import annotations
 

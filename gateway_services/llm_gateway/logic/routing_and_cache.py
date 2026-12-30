@@ -1,4 +1,10 @@
-"""Pure gateway routing policies, A/B splitting, 3-state Circuit Breaker, and Cache Key rules."""
+"""
+[ZONE: gateway_services | LAYER: logic] gateway_services/llm_gateway/logic/routing_and_cache.py
+Role: Pure gateway routing policies, A/B splitting, 3-state Circuit Breaker, and Cache Key rules.
+Pre-Flow (Upstream): Authenticated & PII-scrubbed chat requests from llm_gateway/orchestration/app.py.
+Functional Flow (This File): Resolves static POLICY_CHAINS, evaluates A/B split & X-Tomato-Chaos header, builds team-isolated cache keys, and manages CLOSED/OPEN/HALF-OPEN breakers.
+Post-Flow (Downstream): Selected (provider, model) chain & cache key passed to providers_and_stores.py and app.py.
+"""
 
 from __future__ import annotations
 

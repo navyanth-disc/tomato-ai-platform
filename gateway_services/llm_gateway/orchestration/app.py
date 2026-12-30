@@ -1,4 +1,10 @@
-"""FastAPI Hot-Path LLM Gateway (:8000): M1-M5, Chaos Hook, G3 Shadow, Bonus A/B, & /visualize."""
+"""
+[ZONE: gateway_services | LAYER: orchestration] gateway_services/llm_gateway/orchestration/app.py
+Role: FastAPI Hot-Path LLM Gateway (:8000): M1-M5, Chaos Hook, G3 Shadow, Bonus A/B, & /visualize.
+Pre-Flow (Upstream): edge_nginx (:80) /v1/*, refund_agent (M8), eval_runner, and demo BFF requests.
+Functional Flow (This File): Executes <50ms hot path: Auth -> RPM/Budget -> PII Scrub -> Topic Guard -> L1/L2 Cache -> Circuit-Breaker Provider Loop -> Async Shadow -> redis.xadd('tomato:traces').
+Post-Flow (Downstream): Client SSE/JSON response, Redis Stream (tomato:traces -> connecting_services/trace_pipeline), and /visualize telemetry.
+"""
 
 from __future__ import annotations
 

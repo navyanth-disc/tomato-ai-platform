@@ -1,4 +1,10 @@
-"""Gateway HTTP client for executing prompt v1 vs v2 eval jobs through edge_nginx."""
+"""
+[ZONE: backend | LAYER: integration] backend/eval_runner/integration/gateway_client.py
+Role: Gateway HTTP client for executing prompt v1 vs v2 eval jobs through edge_nginx.
+Pre-Flow (Upstream): Eval job loop in backend/eval_runner/orchestration/runner.py.
+Functional Flow (This File): Calls POST /v1/chat/completions with temperature=0.0 and captures response text, token counts, and end-to-end latency.
+Post-Flow (Downstream): Outputs and latency metrics passed to scoring.py and stored in Postgres eval_runs.
+"""
 
 from __future__ import annotations
 

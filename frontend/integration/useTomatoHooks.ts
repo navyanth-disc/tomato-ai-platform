@@ -1,3 +1,10 @@
+/**
+ * [ZONE: frontend | LAYER: integration] frontend/integration/useTomatoHooks.ts
+ * Role: TanStack Query hooks for all Admin Control Plane reads and mutations.
+ * Pre-Flow (Upstream): UI components in frontend/logic/AdminDashboard.tsx and state in frontend/orchestration/uiStore.ts.
+ * Functional Flow (This File): Fetches/mutates /api/bff/teams, /prompts, /evals, /traces, /orders, /overview, /experiments (zero direct backend calls).
+ * Post-Flow (Downstream): Next.js /api/bff/* rewrite (next.config.ts) -> gateway_services/bff_zod_barrier (:3001).
+ */
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";

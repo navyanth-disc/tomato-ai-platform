@@ -1,4 +1,10 @@
-"""Read-only analytics queries over Postgres, OpenSearch, and Redis for Bonus MCP Server."""
+"""
+[ZONE: connecting_services | LAYER: integration] connecting_services/mcp_analytics/integration/readers.py
+Role: Read-only analytics queries over Postgres, OpenSearch, and Redis for Bonus MCP Server.
+Pre-Flow (Upstream): MCP tool invocations from connecting_services/mcp_analytics/orchestration/server.py.
+Functional Flow (This File): Executes strictly read-only aggregations (top spending teams, team metrics, provider health, A/B & shadow report, eval comparison) without returning key_hash/PII.
+Post-Flow (Downstream): Structured JSON dicts returned to server.py and MCP clients.
+"""
 
 from __future__ import annotations
 

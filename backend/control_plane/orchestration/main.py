@@ -1,4 +1,10 @@
-"""FastAPI orchestration for internal-only Control Plane (:8001)."""
+"""
+[ZONE: backend | LAYER: orchestration] backend/control_plane/orchestration/main.py
+Role: FastAPI orchestration for internal-only Control Plane (:8001).
+Pre-Flow (Upstream): gateway_services/bff_zod_barrier/integration/controlPlaneClient.ts (with X-Internal-Admin-Token).
+Functional Flow (This File): Enforces require_admin (auth.py), routes /internal/teams, /internal/keys, /internal/prompts, /internal/evals, and /internal/analytics.
+Post-Flow (Downstream): postgres_repo.py (Postgres + Redis sync), opensearch_reader.py, and eval_runner queue.
+"""
 
 from __future__ import annotations
 

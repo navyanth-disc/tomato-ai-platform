@@ -1,4 +1,10 @@
-"""Security guard for Bonus MCP Analytics Server (token/OAuth bearer check & read-only rules)."""
+"""
+[ZONE: connecting_services | LAYER: security] connecting_services/mcp_analytics/security/guard.py
+Role: Security guard for Bonus MCP Analytics Server (token/OAuth bearer check & read-only rules).
+Pre-Flow (Upstream): Incoming HTTP/MCP requests carrying X-Internal-Admin-Token or Authorization: Bearer headers.
+Functional Flow (This File): Performs constant-time hmac.compare_digest validation against expected_token.
+Post-Flow (Downstream): Grants or denies access to mcp_analytics/orchestration/server.py tools.
+"""
 
 from __future__ import annotations
 

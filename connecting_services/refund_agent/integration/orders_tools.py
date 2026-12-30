@@ -1,4 +1,10 @@
-"""Parameterized Postgres orders repository & LangChain tools for M8 Refund Agent."""
+"""
+[ZONE: connecting_services | LAYER: integration] connecting_services/refund_agent/integration/orders_tools.py
+Role: Parameterized Postgres orders repository & LangChain tools for M8 Refund Agent.
+Pre-Flow (Upstream): Tool calls dispatched by LangGraph ToolNode in connecting_services/refund_agent/orchestration/agent.py.
+Functional Flow (This File): Queries PostgreSQL orders table, checks deterministic eligibility via policy_guard.py, and approves/updates refunds.
+Post-Flow (Downstream): ToolMessage results fed back into RefundAgentState in state_and_nodes.py and Postgres orders table.
+"""
 
 from __future__ import annotations
 

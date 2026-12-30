@@ -1,3 +1,9 @@
+-- [ZONE: backend | LAYER: datastores] backend/datastores/postgres/init.sql
+-- Role: PostgreSQL Schema (Control Plane + Prompt Registry + Mock Orders DB)
+-- Pre-Flow (Upstream): Executed on Postgres container initialization; validated by .agents/skills/database-schema-validator/scripts/validate_schema.py.
+-- Functional Flow (This File): Defines teams, api_keys, prompts, prompt_versions, eval_datasets, eval_runs, and orders (including shadow_config & ab_config).
+-- Post-Flow (Downstream): Queried/updated by control_plane, eval_runner, trace_pipeline, refund_agent, and mcp_analytics.
+
 -- Tomato AI Platform — PostgreSQL Schema (Control Plane + Prompt Registry + Mock Orders DB)
 -- Validated against .agents/database-schema-validator/scripts/validate_schema.py
 

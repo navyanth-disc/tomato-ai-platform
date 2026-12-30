@@ -75,3 +75,4 @@ flowchart LR
 | **Hot-Path Latency (`<50ms` p95)** | `spacy.blank` + regex PII scrubber + FastEmbed | Heavy transformer NER / full Presidio on hot path | Keeps gateway overhead at `19.62 ms` p50 and `28.53 ms` p95 across 50 concurrent SSE streams while scrubbing phone, email, Aadhaar, PAN, and Hindi PII. |
 | **Multi-Tenant Semantic Cache** | Qdrant with mandatory `team_id` filter after PII scrub | Global shared cache | Prevents Team A from reading Team B cached answers and guarantees PII is never persisted into vector storage. |
 | **10x Scale Evolution** | Stateless Cloud Run / FastAPI replicas + partitioned Redis Streams + managed OpenSearch | Single-node monolith | Gateway workers scale horizontally with zero shared memory; heavy RAGAS evals and trace indexing remain isolated off the hot path. |
+

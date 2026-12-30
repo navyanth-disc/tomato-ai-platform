@@ -1,3 +1,10 @@
+/**
+ * [ZONE: frontend | LAYER: logic] frontend/logic/ui.tsx
+ * Role: Reusable shadcn/ui-style Card, Badge, and Button primitives with Tailwind merge.
+ * Pre-Flow (Upstream): Imported by frontend/logic/AdminDashboard.tsx.
+ * Functional Flow (This File): Provides styled, accessible React UI primitives with CVA variant classes.
+ * Post-Flow (Downstream): Rendered DOM elements inside AdminDashboard.
+ */
 import { cva, type VariantProps } from "class-variance-authority";
 import { clsx, type ClassValue } from "clsx";
 import type { ButtonHTMLAttributes, HTMLAttributes } from "react";

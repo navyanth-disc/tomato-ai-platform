@@ -1,3 +1,10 @@
+/**
+ * [ZONE: gateway_services | LAYER: integration] gateway_services/bff_zod_barrier/integration/controlPlaneClient.ts
+ * Role: Internal HTTP client bridging BFF barrier to backend Control Plane (with local demo fallback).
+ * Pre-Flow (Upstream): Zod-validated requests from bff_zod_barrier/orchestration/server.ts.
+ * Functional Flow (This File): Attaches X-Internal-Token header and forwards to CONTROL_PLANE_URL (/internal/*), or serves in-memory/gateway demo data when TOMATO_LOCAL_DEMO=true.
+ * Post-Flow (Downstream): backend/control_plane/orchestration/main.py (:8001) or llm_gateway (:8000) in demo mode.
+ */
 import crypto from "node:crypto";
 
 const CONTROL_PLANE_URL = process.env.CONTROL_PLANE_URL ?? "http://control-plane:8001";

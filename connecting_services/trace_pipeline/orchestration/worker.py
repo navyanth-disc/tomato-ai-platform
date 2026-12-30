@@ -1,4 +1,10 @@
-"""Async Redis Streams consumer worker (XREADGROUP -> OpenSearch/Postgres -> XACK)."""
+"""
+[ZONE: connecting_services | LAYER: orchestration] connecting_services/trace_pipeline/orchestration/worker.py
+Role: Async Redis Streams consumer worker (XREADGROUP -> OpenSearch/Postgres -> XACK).
+Pre-Flow (Upstream): Redis Stream tomato:traces populated asynchronously by llm_gateway/orchestration/app.py (redis.xadd).
+Functional Flow (This File): Pulls batches via XREADGROUP (trace-workers), normalizes via transform.py, writes to OpenSearch/Postgres via stores.py, and sends XACK.
+Post-Flow (Downstream): OpenSearch tomato-traces index, Postgres usage ledger, and acknowledged Redis Stream entries.
+"""
 
 from __future__ import annotations
 

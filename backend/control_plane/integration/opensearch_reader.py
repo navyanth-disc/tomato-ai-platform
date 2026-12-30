@@ -1,4 +1,10 @@
-"""OpenSearch analytics reader for M7 Observability, G3 Shadow Reports, and Bonus A/B metrics."""
+"""
+[ZONE: backend | LAYER: integration] backend/control_plane/integration/opensearch_reader.py
+Role: OpenSearch analytics reader for M7 Observability, G3 Shadow Reports, and Bonus A/B metrics.
+Pre-Flow (Upstream): Internal admin requests from backend/control_plane/orchestration/main.py.
+Functional Flow (This File): Aggregates p50/p95 latency, INR spend, cache hits, fallbacks, shadow traffic, and A/B split metrics from tomato-traces.
+Post-Flow (Downstream): JSON analytics returned via control_plane -> bff_zod_barrier -> frontend Admin UI.
+"""
 
 from __future__ import annotations
 

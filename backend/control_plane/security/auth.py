@@ -1,4 +1,10 @@
-"""Security utilities for Control Plane: internal token check, key hashing, sandboxed templates."""
+"""
+[ZONE: backend | LAYER: security] backend/control_plane/security/auth.py
+Role: Security utilities for Control Plane: internal token check, key hashing, sandboxed templates.
+Pre-Flow (Upstream): FastAPI dependency require_admin and key/prompt handlers in control_plane/orchestration/main.py.
+Functional Flow (This File): Verifies X-Internal-Admin-Token (constant-time), generates/hashes tmt_live_ API keys, and renders prompts via Jinja2 SandboxedEnvironment.
+Post-Flow (Downstream): Authorizes main.py routes and passes sha256 key_hash to postgres_repo.py.
+"""
 
 from __future__ import annotations
 

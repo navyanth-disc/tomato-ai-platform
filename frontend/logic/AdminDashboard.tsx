@@ -1,3 +1,10 @@
+/**
+ * [ZONE: frontend | LAYER: logic] frontend/logic/AdminDashboard.tsx
+ * Role: Main TypeScript/React Admin Control Plane dashboard (Observability, Teams, Prompts, Traces, Orders).
+ * Pre-Flow (Upstream): frontend/app/page.tsx, uiStore.ts (active tab/filters), and useTomatoHooks.ts (API data).
+ * Functional Flow (This File): Renders 5 admin tabs, team/key creation forms, RAGAS eval triggers, and sanitizes text via displayGuard.ts.
+ * Post-Flow (Downstream): Dispatches mutations via useTomatoHooks.ts -> /api/bff/* -> bff_zod_barrier.
+ */
 "use client";
 
 import { useState, type FormEvent } from "react";

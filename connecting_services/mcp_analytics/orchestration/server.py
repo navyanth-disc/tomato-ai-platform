@@ -1,4 +1,10 @@
-"""FastMCP Bonus Server exposing Tools, Resources, and Prompts over stdio or HTTP (:8002)."""
+"""
+[ZONE: connecting_services | LAYER: orchestration] connecting_services/mcp_analytics/orchestration/server.py
+Role: FastMCP Bonus Server exposing Tools, Resources, and Prompts over stdio or HTTP (:8002).
+Pre-Flow (Upstream): edge_nginx (:80) /mcp route or stdio MCP clients (verified by mcp_analytics/security/guard.py).
+Functional Flow (This File): Exposes get_top_spending_teams, get_team_metrics, get_provider_health, get_ab_and_shadow_report, get_eval_comparison via AnalyticsReaders.
+Post-Flow (Downstream): Queries OpenSearch, Postgres, and Redis via readers.py and returns MCP responses.
+"""
 
 from __future__ import annotations
 

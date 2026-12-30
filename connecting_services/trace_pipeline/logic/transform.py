@@ -1,4 +1,10 @@
-"""Transform raw Redis Stream dicts into typed OpenSearch trace documents."""
+"""
+[ZONE: connecting_services | LAYER: logic] connecting_services/trace_pipeline/logic/transform.py
+Role: Transform raw Redis Stream dicts into typed OpenSearch trace documents.
+Pre-Flow (Upstream): Raw XREADGROUP string dicts pulled from tomato:traces in trace_pipeline/orchestration/worker.py.
+Functional Flow (This File): Parses ints/floats/booleans, preserves ab_variant/is_shadow/parent_trace_id, and runs defensive PII scrub via scrubber.py.
+Post-Flow (Downstream): Typed OpenSearch documents passed to stores.py bulk_index_traces.
+"""
 
 from __future__ import annotations
 

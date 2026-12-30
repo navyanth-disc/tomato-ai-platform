@@ -1,4 +1,10 @@
-"""Accuracy (RAGAS + deterministic token overlap), latency percentiles, and INR cost scoring."""
+"""
+[ZONE: backend | LAYER: logic] backend/eval_runner/logic/scoring.py
+Role: Accuracy (RAGAS + deterministic token overlap), latency percentiles, and INR cost scoring.
+Pre-Flow (Upstream): Collected prompt/model outputs and latencies from eval_runner/orchestration/runner.py.
+Functional Flow (This File): Computes per-model INR cost, p50/p95 latency percentiles, and RAGAS or deterministic token-F1 accuracy scores.
+Post-Flow (Downstream): Aggregated scorecard JSON written back to Postgres eval_runs by runner.py.
+"""
 
 from __future__ import annotations
 

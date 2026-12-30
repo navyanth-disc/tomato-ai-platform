@@ -1,4 +1,10 @@
-"""OpenSearch bulk index writer & Postgres usage ledger sync for trace_pipeline."""
+"""
+[ZONE: connecting_services | LAYER: integration] connecting_services/trace_pipeline/integration/stores.py
+Role: OpenSearch bulk index writer & Postgres usage ledger sync for trace_pipeline.
+Pre-Flow (Upstream): Normalized trace documents from connecting_services/trace_pipeline/orchestration/worker.py.
+Functional Flow (This File): Ensures tomato-traces OpenSearch index mapping exists, bulk-indexes trace batches, and syncs team token/INR spend to Postgres off the hot path.
+Post-Flow (Downstream): OpenSearch tomato-traces index (queried by control_plane & mcp_analytics) and Postgres teams table.
+"""
 
 from __future__ import annotations
 

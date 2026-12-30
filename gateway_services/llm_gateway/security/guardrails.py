@@ -1,4 +1,10 @@
-"""Hot-path security guardrails: Auth, Redis RPM, INR Budgets, Indian+Hindi PII, Topics, Schema Repair."""
+"""
+[ZONE: gateway_services | LAYER: security] gateway_services/llm_gateway/security/guardrails.py
+Role: Hot-path security guardrails: Auth, Redis RPM, INR Budgets, Indian+Hindi PII, Topics, Schema Repair.
+Pre-Flow (Upstream): Raw incoming /v1/chat/completions payloads in llm_gateway/orchestration/app.py.
+Functional Flow (This File): Hashes API keys, enforces Redis RPM & INR budgets, scrubs phone/email/PAN/Aadhaar/Hindi PII (<5ms), blocks prohibited topics, and validates JSON outputs.
+Post-Flow (Downstream): Scrubbed messages & verified team context passed to routing_and_cache.py, providers_and_stores.py, and XADD trace events.
+"""
 
 from __future__ import annotations
 

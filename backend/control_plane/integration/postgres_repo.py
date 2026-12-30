@@ -1,4 +1,10 @@
-"""PostgreSQL asyncpg repository and Redis hot-config sync for Control Plane."""
+"""
+[ZONE: backend | LAYER: integration] backend/control_plane/integration/postgres_repo.py
+Role: PostgreSQL asyncpg repository and Redis hot-config sync for Control Plane.
+Pre-Flow (Upstream): Validated team, API key, prompt, and eval payloads from control_plane/orchestration/main.py.
+Functional Flow (This File): Executes parameterized Postgres CRUD and immediately syncs team config/key hashes into Redis for <50ms gateway lookups.
+Post-Flow (Downstream): PostgreSQL source-of-truth tables and Redis hot keys read by llm_gateway.
+"""
 
 from __future__ import annotations
 

@@ -1,4 +1,10 @@
-"""Live Backend Visualizer HTML served at GET /visualize for Antigravity Browser inspection."""
+"""
+[ZONE: gateway_services | LAYER: orchestration] gateway_services/llm_gateway/orchestration/visualizer.py
+Role: Live Backend Visualizer HTML served at GET /visualize for Antigravity Browser inspection.
+Pre-Flow (Upstream): Browser requests to GET /visualize handled by llm_gateway/orchestration/app.py.
+Functional Flow (This File): Renders dark-mode dashboard polling /api/eval/providers, /api/demo/telemetry, and triggering live chaos/chat tests.
+Post-Flow (Downstream): Displays live breaker state, cache hit rate, PII redactions, and tomato:traces stream entries in browser.
+"""
 
 VISUALIZER_HTML = """<!DOCTYPE html>
 <html lang="en">

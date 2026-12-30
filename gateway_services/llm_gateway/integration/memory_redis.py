@@ -1,4 +1,10 @@
-"""In-memory async Redis shim for standalone local demo/testing without a live Redis daemon."""
+"""
+[ZONE: gateway_services | LAYER: integration] gateway_services/llm_gateway/integration/memory_redis.py
+Role: In-memory async Redis shim for standalone local demo/testing without a live Redis daemon.
+Pre-Flow (Upstream): llm_gateway/orchestration/app.py (when REDIS_URL is unavailable or TOMATO_LOCAL_DEMO=true).
+Functional Flow (This File): Implements async zset, hash, counter, pipeline, and XADD/XREVRANGE stream methods in memory.
+Post-Flow (Downstream): Consumed by guardrails.py (RPM/budget), app.py (L1 cache & tomato:traces stream), and visualizer.py.
+"""
 
 from __future__ import annotations
 

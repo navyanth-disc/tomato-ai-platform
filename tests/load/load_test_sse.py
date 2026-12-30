@@ -1,4 +1,10 @@
-"""G2 Load Test: 50 concurrent SSE streams verifying pure gateway p95 overhead < 50 ms."""
+"""
+[ZONE: tests | LAYER: load] tests/load/load_test_sse.py
+Role: G2 Load Test: 50 concurrent SSE streams measuring end-to-end stream duration (including network and provider time).
+Pre-Flow (Upstream): Targets live llm_gateway (:8000) /api/eval/team and /v1/chat/completions.
+Functional Flow (This File): Provisions eval team key, launches 50 concurrent SSE streams with cache bypass (temperature=0.9), and computes p50/p95/max end-to-end latency.
+Post-Flow (Downstream): Prints end-to-end stream duration percentiles across concurrent connections.
+"""
 
 from __future__ import annotations
 
